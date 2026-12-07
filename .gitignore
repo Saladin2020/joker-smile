@@ -1,0 +1,26 @@
+# Runtime / local data
+/data/
+/logs/
+*.db
+*.db-shm
+*.db-wal
+*.exe
+*.ex4
+*.log
+
+# Go build
+brain/*.exe
+brain/joker-smile-brain.exe
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+.env
+.env.*
+*~
+*.exe~

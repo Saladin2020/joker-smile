@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Joker Smile Brain</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <meta name="theme-color" content="#0c1117" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("smile_theme") || "dark";
+        var l = localStorage.getItem("smile_lang") || "th";
+        document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.lang = l;
+        document.documentElement.style.colorScheme = t === "light" ? "light" : "dark";
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i class="fa-regular fa-face-smile"></i></div>
+        <div class="brand-text">
+          <h1>Joker</h1>
+          <span class="brand-sub">Smile Brain</span>
+        </div>
+        <div class="pill" id="health"><i class="fa-solid fa-circle-notch fa-spin"></i> …</div>
+        <div class="activity" id="activity" data-i18n-title="act_title" title="สถานะงานของ brain">
+          <span class="act-light" id="act-light"></span>
+          <span class="act-body">
+            <strong id="act-label">…</strong>
+            <span class="act-detail" id="act-detail"></span>
+          </span>
+        </div>
+      </div>
+      <div class="top-actions" role="group" aria-label="display">
+        <button type="button" class="icon-btn" id="btn-lang" title="TH / EN" aria-label="Language">TH</button>
+        <button type="button" class="icon-btn" id="btn-theme" title="Theme" aria-label="Theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </header>
+
+    <section class="metrics is-loading" data-i18n-aria="metrics_aria" aria-label="สรุป" id="metrics-strip">
+      <div class="metric"><span><i class="fa-solid fa-wallet"></i> <span data-i18n="m_equity">Equity</span></span><strong id="equity">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-temperature-half"></i> <span data-i18n="m_heat">Heat</span></span><strong id="heat">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-layer-group"></i> <span data-i18n="m_open">Open</span></span><strong id="open">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-flask"></i> <span data-i18n="m_lab">Lab</span></span><strong id="lab-open">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-robot"></i> <span data-i18n="m_ea">EA</span></span><strong id="ea-state">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-trophy"></i> <span data-i18n="m_hit">Hit</span></span><strong id="smile-hit">—</strong></div>
+    </section>
+
+    <nav class="tabs" id="main-tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="overview"><i class="fa-solid fa-gauge-high"></i><span data-i18n="tab_overview">Overview</span></button>
+      <button type="button" class="tab" data-tab="mt4"><i class="fa-solid fa-satellite-dish"></i><span data-i18n="tab_mt4">MT4 Feed</span></button>
+      <button type="button" class="tab" data-tab="positions"><i class="fa-solid fa-table-list"></i><span data-i18n="tab_positions">Positions</span></button>
+      <button type="button" class="tab" data-tab="risk"><i class="fa-solid fa-shield-halved"></i><span data-i18n="tab_risk">Risk</span></button>
+      <button type="button" class="tab" data-tab="lab"><i class="fa-solid fa-flask"></i><span data-i18n="tab_lab">Smile Lab</span></button>
+      <button type="button" class="tab" data-tab="charts"><i class="fa-solid fa-chart-area"></i><span data-i18n="tab_charts">Charts</span></button>
+      <button type="button" class="tab" data-tab="news"><i class="fa-solid fa-newspaper"></i><span data-i18n="tab_news">News</span></button>
+      <button type="button" class="tab" data-tab="mcp"><i class="fa-solid fa-link"></i><span data-i18n="tab_mcp">MCP</span></button>
+      <button type="button" class="tab" data-tab="console"><i class="fa-solid fa-terminal"></i><span data-i18n="tab_console">Console</span></button>
+      <button type="button" class="tab" data-tab="journal"><i class="fa-solid fa-book"></i><span data-i18n="tab_journal">Journal</span></button>
+      <button type="button" class="tab" data-tab="settings"><i class="fa-solid fa-sliders"></i><span data-i18n="tab_settings">Settings</span></button>
+    </nav>
+
+    <main>
+      <section class="panel tab-panel active is-loading" data-panel="overview">
+        <div class="panel-head"><h2 data-i18n="tab_overview">Overview</h2><p class="hint" id="note">—</p></div>
+        <div class="grid-2">
+          <div class="cardish">
+            <h3 data-i18n="h_last_signal">Last signal</h3>
+            <div class="table-wrap">
+              <table class="data kv-table">
+                <tbody id="last-signal-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="cardish">
+            <h3 data-i18n="h_smile_stats">Smile stats</h3>
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+                <tbody id="smile-stats-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <h3 style="margin-top:16px"><span data-i18n="h_market">Market</span> <span class="hint" data-i18n="hint_click_pair">คลิกคู่เงินเพื่อดูรายละเอียด</span></h3>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Symbol</th><th>Bid</th><th>Spread</th><th>RSI</th><th>Sto</th>
+                <th>ATR bps</th><th>Range</th><th>Mom</th><th>Ret M5</th><th>Ret H1</th>
+              </tr>
+            </thead>
+            <tbody id="market-body"></tbody>
+          </table>
+        </div>
+        <div class="row-actions" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="btn-ping" data-i18n="btn_ping">Ping EA</button>
+          <button type="button" class="btn btn-warn" id="btn-test" data-i18n="btn_test">Test Buy (paper if on)</button>
+        </div>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="mt4" hidden>
+        <div class="panel-head">
+          <h2 data-i18n="tab_mt4">MT4 Feed</h2>
+          <p class="hint" data-i18n="hint_mt4">ค่าที่ EA ส่งกลับมาล่าสุด (market.json / status.json)</p>
+        </div>
+        <div class="grid-2">
+          <div class="cardish">
+            <h3>EA status</h3>
+            <div class="table-wrap">
+              <table class="data kv-table"><tbody id="mt4-status-body"></tbody></table>
+            </div>
+          </div>
+          <div class="cardish">
+            <h3>Account snapshot</h3>
+            <div class="table-wrap">
+              <table class="data kv-table"><tbody id="mt4-account-body"></tbody></table>
+            </div>
+          </div>
+        </div>
+        <h3 style="margin-top:16px">Symbols from MT4 <span class="hint">คลิกแถวเพื่อเปิดรายละเอียด</span></h3>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Symbol</th><th>Bid</th><th>Ask</th><th>Spread</th>
+                <th>RSI</th><th>Sto</th><th>MACD</th><th>ATR</th><th>ATR bps</th>
+                <th>Range</th><th>Mom</th><th>Ret M5</th><th>Ret H1</th>
+                <th>Swap L</th><th>Swap S</th><th>Trades</th>
+              </tr>
+            </thead>
+            <tbody id="mt4-symbols-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="positions" hidden>
+        <div class="panel-head">
+          <h2 data-i18n="tab_positions">Positions</h2>
+          <p class="hint" data-i18n="hint_positions">แยกไม้จริงจาก MT4 กับไม้ Lab (เสมือน) — ปิดไม้จริงได้จากตาราง</p>
+        </div>
+        <div class="pos-summary" id="pos-summary"></div>
+
+        <div class="pos-block">
+          <div class="pos-block-head">
+            <h3 data-i18n="h_pos_mt4">MT4 · ไม้จริง</h3>
+            <div class="tab-actions">
+              <button type="button" class="btn btn-warn btn-sm" id="btn-close-all" data-i18n="btn_close_all">Close All</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Symbol</th><th>Side</th><th>Lots</th><th>Entry</th><th>Now</th>
+                  <th>P/L</th><th>bps</th><th>MFE</th><th>MAE</th><th>Age</th><th>Ticket</th><th>Detail</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="positions-mt4-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pos-block">
+          <div class="pos-block-head">
+            <h3 data-i18n="h_pos_lab">Lab · ไม้ทดลอง (เสมือน)</h3>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Symbol</th><th>Side</th><th>Entry</th><th>Now</th>
+                  <th>bps</th><th>MFE</th><th>MAE</th><th>Age</th><th>Status</th><th>Bucket</th>
+                </tr>
+              </thead>
+              <tbody id="positions-lab-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="risk" hidden>
+        <div class="panel-head">
+          <h2 data-i18n="tab_risk">Risk</h2>
+          <p class="hint" data-i18n="hint_risk">พอร์ต · ขนาดไม้ · เกตเข้า · จัดการหลังเข้า · MLP adapt</p>
+        </div>
+        <div class="risk-gauges" id="risk-gauges"></div>
+        <div class="grid-2" style="margin-top:12px">
+          <div class="cardish">
+            <h3 data-i18n="h_risk_portfolio">Portfolio (EA)</h3>
+            <div class="table-wrap">
+              <table class="data kv-table"><tbody id="risk-portfolio-body"></tbody></table>
+            </div>
+          </div>
+          <div class="cardish">
+            <h3 data-i18n="h_risk_entry">Entry / sizing</h3>
+            <div class="table-wrap">
+              <table class="data kv-table"><tbody id="risk-entry-body"></tbody></table>
+            </div>
+          </div>
+          <div class="cardish">
+            <h3 data-i18n="h_risk_gates">Hard gates</h3>
+            <div class="table-wrap">
+              <table class="data kv-table"><tbody id="risk-gates-body"></tbody></table>
+            </div>
+          </div>
+          <div class="cardish">
+            <h3 data-i18n="h_risk_manage">Manage + MLP</h3>
+            <div class="table-wrap">
+              <table class="data kv-table"><tbody id="risk-manage-body"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="pos-block" style="margin-top:14px">
+          <div class="pos-block-head">
+            <h3>Excursion adjust <span class="hint">MFE/MAE → ปรับ BE / trail / partial ตอน manage</span></h3>
+          </div>
+          <p class="hint" id="risk-exc-hint">แสดงค่า base จาก MLP เทียบกับค่าหลังปรับจาก path จริงของไม้เปิด</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Kind</th><th>Symbol</th><th>Side</th><th>Float</th>
+                  <th>MFE</th><th>MAE</th><th>Giveback</th>
+                  <th>BE</th><th>Trail</th><th>Partial</th><th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="risk-exc-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="hint" id="risk-note" style="margin-top:12px"></p>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="lab" hidden>
+        <div class="panel-head">
+          <h2 data-i18n="tab_lab">Smile Lab</h2>
+          <p class="hint" data-i18n="hint_lab">สุ่ม explore แยกต่อคู่เงิน → เก็บ factor (ถูก/ผิด→ฝั่งตรงข้าม) → promote เฉพาะคู่+สภาพที่ผ่านเกต</p>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-warn" id="btn-backtest" data-i18n="btn_backtest">Backtest + Train MLP</button>
+          </div>
+        </div>
+        <p class="hint" id="backtest-note" data-i18n="hint_backtest">ย้อนหลังจาก history.json (M5) → จำลอง buy/sell ด้วย TP/SL → เขียน episodes → เทรน MLP</p>
+        <div class="lab-gates" id="lab-gates"></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Bucket</th><th>Side</th><th>N</th><th>Hit</th><th>Expect</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="pattern-body"></tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:16px">Lab open <span class="hint">คลิกคู่เงินเพื่อดูรายละเอียด</span></h3>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Symbol</th><th>Side</th><th>Entry</th><th>Now</th><th>P/L bps</th>
+                <th>MFE</th><th>MAE</th><th>Bucket</th><th>Age (min)</th><th>Mode</th>
+              </tr>
+            </thead>
+            <tbody id="lab-open-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="charts" hidden>
+        <section class="panel cal-panel" style="margin:0 0 12px;padding:0;border:0;background:transparent">
+          <div class="panel-head">
+            <h2><i class="fa-solid fa-calendar-days"></i> ปฏิทินกำไร</h2>
+            <div class="panel-actions cal-nav">
+              <button type="button" id="btn-cal-prev" class="btn btn-sm btn-ghost" aria-label="เดือนก่อน"><i class="fa-solid fa-chevron-left"></i></button>
+              <strong id="cal-month-label">—</strong>
+              <button type="button" id="btn-cal-next" class="btn btn-sm btn-ghost" aria-label="เดือนถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+              <button type="button" id="btn-cal-today" class="btn btn-sm">วันนี้</button>
+            </div>
+          </div>
+          <div class="cal-layout">
+            <aside class="cal-side">
+              <div class="cal-stat-card">
+                <span class="cal-stat-label" id="cal-month-caption">เดือนนี้</span>
+                <strong class="cal-stat-big" id="cal-month-profit">—</strong>
+                <span class="hint" id="cal-month-meta">—</span>
+              </div>
+              <div class="cal-stat-grid">
+                <div class="cal-mini"><span>วันนี้</span><strong id="cal-today">—</strong><em id="cal-today-meta">—</em></div>
+                <div class="cal-mini"><span>Open result</span><strong id="cal-open">—</strong><em id="cal-open-meta">—</em></div>
+                <div class="cal-mini"><span>Best day</span><strong id="cal-best" class="profit-pos">—</strong></div>
+                <div class="cal-mini"><span>Worst day</span><strong id="cal-worst" class="profit-neg">—</strong></div>
+              </div>
+            </aside>
+            <div class="cal-main">
+              <div class="cal-summary" id="cal-summary">—</div>
+              <div class="cal-grid" id="cal-grid" aria-label="profit calendar"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="panel-head">
+          <h2><i class="fa-solid fa-chart-area"></i> Charts</h2>
+          <span class="hint" id="charts-hint">equity · pairs rank · hold stats</span>
+        </div>
+
+        <div class="cal-stat-grid" id="hold-stats-grid" style="margin-bottom:12px;grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card chart-wide">
+            <h3>คู่เงิน กำไรสูง → ขาดทุนสูง <span class="hint">smile_live เท่านั้น</span></h3>
+            <div class="chart-box chart-box-lg"><canvas id="chart-symbol"></canvas></div>
+            <div class="table-wrap" style="margin-top:10px">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Symbol</th><th>Profit</th><th>N</th><th>Hit</th>
+                    <th>Avg hold</th><th>Best</th><th>Worst</th>
+                  </tr>
+                </thead>
+                <tbody id="symbol-rank-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="chart-card chart-wide">
+            <h3 id="chart-live-eq-title">Equity vs Balance <span class="hint">บัญชีจริง</span></h3>
+            <div class="chart-box chart-box-lg"><canvas id="chart-live-equity"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Equity สะสม <span class="hint">live only</span></h3>
+            <div class="chart-box"><canvas id="chart-equity"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Drawdown %</h3>
+            <div class="chart-box"><canvas id="chart-drawdown"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>PnL รายวัน</h3>
+            <div class="chart-box"><canvas id="chart-daily"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>PnL ตาม strategy</h3>
+            <div class="chart-box"><canvas id="chart-strategy"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>ความถี่ระยะถือ</h3>
+            <div class="chart-box"><canvas id="chart-hold-buckets"></canvas></div>
+          </div>
+          <div class="chart-card chart-wide">
+            <h3>Hold vs Profit</h3>
+            <div class="chart-box chart-box-lg"><canvas id="chart-hold"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>MFE vs Profit <span class="hint">bps · lab/backtest/live</span></h3>
+            <div class="chart-box"><canvas id="chart-mfe"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>MAE vs Profit <span class="hint">bps · adverse</span></h3>
+            <div class="chart-box"><canvas id="chart-mae"></canvas></div>
+          </div>
+          <div class="chart-card chart-wide">
+            <h3>MFE vs MAE <span class="hint">excursion scatter</span></h3>
+            <div class="chart-box chart-box-lg"><canvas id="chart-mfe-mae"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="news" hidden>
+        <div class="panel-head">
+          <h2>Economic News</h2>
+          <p class="hint">ดึงจาก Forex Factory feed · ใช้กับ NewsNear / hard veto · คลิกรีเฟรชเพื่ออัปเดต</p>
+          <button type="button" class="btn btn-sm" id="btn-news-refresh"><i class="fa-solid fa-rotate"></i> ดึงข่าวใหม่</button>
+        </div>
+        <div class="mcp-strip" aria-label="สรุปข่าว">
+          <div class="mcp-chip"><span>Events</span><strong id="news-total">—</strong></div>
+          <div class="mcp-chip"><span>Showing</span><strong id="news-showing">—</strong></div>
+          <div class="mcp-chip"><span>High ≤1h</span><strong id="news-high">—</strong></div>
+          <div class="mcp-chip"><span>Veto</span><strong id="news-veto">—</strong></div>
+        </div>
+        <p class="hint" id="news-meta" style="margin-top:8px">—</p>
+        <div class="table-wrap" style="margin-top:12px">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>When</th><th>Δ min</th><th>CCY</th><th>Impact</th><th>Title</th>
+                <th>Forecast</th><th>Previous</th><th>Near</th>
+              </tr>
+            </thead>
+            <tbody id="news-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="mcp" hidden>
+        <section class="mcp-board" id="mcp-hero">
+          <div class="mcp-board-top">
+            <div>
+              <span class="mcp-kicker">Cursor MCP · joker-smile</span>
+              <h2 class="mcp-title">สถานะระบบ</h2>
+              <p class="mcp-sub">สั่งใน Cursor · หน้านี้ดูผลอย่างเดียว · Brain :8081</p>
+            </div>
+            <button type="button" id="btn-mcp-refresh" class="btn btn-sm btn-ghost" title="รีเฟรชสถานะ">
+              <i class="fa-solid fa-rotate"></i> รีเฟรช
+            </button>
+          </div>
+          <div class="mcp-verdict-block">
+            <div class="agent-verdict wait" id="mcp-verdict">—</div>
+            <div class="agent-meta">
+              <strong id="mcp-verdict-th">กำลังโหลด…</strong>
+              <p id="mcp-why">—</p>
+            </div>
+          </div>
+          <div class="agent-gate-row" id="mcp-gates"></div>
+          <p class="mcp-ts hint" id="mcp-ts">—</p>
+        </section>
+
+        <div class="mcp-strip" aria-label="สรุป Smile">
+          <div class="mcp-chip"><span>Paper</span><strong id="mcp-paper">—</strong></div>
+          <div class="mcp-chip"><span>EA</span><strong id="mcp-ea">—</strong></div>
+          <div class="mcp-chip"><span>Lab open</span><strong id="mcp-lab">—</strong></div>
+          <div class="mcp-chip"><span>Patterns</span><strong id="mcp-patterns">—</strong></div>
+          <div class="mcp-chip"><span>Live</span><strong id="mcp-live">—</strong></div>
+          <div class="mcp-chip"><span>Auto promote</span><strong id="mcp-auto">—</strong></div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px">
+          <article class="panel" style="padding:0;border:0;background:transparent">
+            <div class="cardish">
+              <h3>เกณฑ์ promote</h3>
+              <div class="table-wrap">
+                <table class="data kv-table"><tbody id="mcp-promote-body"></tbody></table>
+              </div>
+            </div>
+          </article>
+          <article class="panel mcp-howto" style="padding:0;border:0;background:transparent">
+            <div class="cardish">
+              <h3>สั่งใน Cursor</h3>
+              <p class="hint" style="margin-bottom:8px">พิมพ์ในแชท · ใช้ MCP <code>joker-smile</code></p>
+              <ul class="mcp-prompts">
+                <li><code>ตรวจสอบ</code></li>
+                <li><code>ดู lab / แพทเทิร์น</code></li>
+                <li><code>ดูข่าว / ดึงข่าว</code></li>
+                <li><code>ดู charts / ปฏิทินกำไร</code></li>
+                <li><code>เปิด/ปิด paper mode</code></li>
+                <li><code>promote / demote bucket …</code></li>
+                <li><code>ping ea</code></li>
+                <li><code>เทรน mlp</code></li>
+              </ul>
+              <p class="hint mcp-tools">tools: smile_health · smile_status · smile_lab · smile_mlp · smile_mlp_train · smile_backtest · smile_news · smile_news_refresh · smile_charts · smile_calendar · smile_promote · smile_demote · smile_set_paper_mode · smile_settings_get/patch · smile_ping_ea · smile_test_trade · smile_trades · smile_decisions</p>
+            </div>
+          </article>
+        </div>
+
+        <h3 style="margin-top:16px">Patterns (จาก Lab)</h3>
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr><th>Bucket</th><th>Side</th><th>N</th><th>Hit</th><th>Expect</th><th>Status</th></tr>
+            </thead>
+            <tbody id="mcp-patterns-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="console" hidden>
+        <div class="panel-head">
+          <h2><i class="fa-solid fa-terminal"></i> <span data-i18n="tab_console">Console</span></h2>
+          <p class="hint" data-i18n="hint_console">ระบบกำลังทำอะไร — แถวล่าสุดอยู่ล่าง · อัปเดตอัตโนมัติ</p>
+          <div class="panel-actions">
+            <button type="button" class="btn" id="btn-console-refresh" data-i18n="btn_refresh">Refresh</button>
+            <label class="check console-pin"><input type="checkbox" id="console-autoscroll" checked /> <span data-i18n="btn_live">Live</span></label>
+          </div>
+        </div>
+        <div class="console-toolbar" id="console-filters" role="toolbar" aria-label="filter">
+          <button type="button" class="console-chip active" data-filter="all" data-i18n="filter_all">ทั้งหมด</button>
+          <button type="button" class="console-chip" data-filter="signal">Signal</button>
+          <button type="button" class="console-chip" data-filter="skip">Skip</button>
+          <button type="button" class="console-chip" data-filter="lab">Lab</button>
+          <button type="button" class="console-chip" data-filter="mlp">MLP</button>
+          <button type="button" class="console-chip" data-filter="backtest">Backtest</button>
+          <button type="button" class="console-chip" data-filter="promote">Promote</button>
+          <button type="button" class="console-chip" data-filter="news">News</button>
+          <button type="button" class="console-chip" data-filter="activity">Activity</button>
+        </div>
+        <pre class="console-term" id="console-feed" aria-live="polite"></pre>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="journal" hidden>
+        <div class="panel-head"><h2 data-i18n="tab_journal">Journal</h2></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>TS</th><th>Decision</th><th>Strategy</th><th>Symbol</th><th>Reasons</th></tr></thead>
+            <tbody id="journal-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel tab-panel is-loading" data-panel="settings" hidden>
+        <div class="panel-head"><h2 data-i18n="tab_settings">Settings</h2></div>
+        <form id="settings-form" class="settings-grid">
+          <label class="check"><input name="paper_mode" type="checkbox" /> Paper mode</label>
+          <label class="check"><input name="smile_enabled" type="checkbox" /> Smile enabled</label>
+          <label class="check"><input name="smile_auto_promote" type="checkbox" /> Auto promote</label>
+          <label class="check"><input name="smile_explore_only" type="checkbox" /> Explore only</label>
+          <label>Explore rate <input name="smile_explore_rate" type="number" step="0.05" min="0" max="1" /></label>
+          <label>Promote min N <input name="smile_promote_min_n" type="number" step="5" /></label>
+          <label>Promote hit <input name="smile_promote_hit" type="number" step="0.01" min="0" max="1" /></label>
+          <label>Promote expect bps <input name="smile_promote_expect_bps" type="number" step="0.1" /></label>
+          <label>TP bps <input name="smile_tp_bps" type="number" step="1" /></label>
+          <label>SL bps <input name="smile_sl_bps" type="number" step="1" /></label>
+          <label>Max hold min <input name="smile_max_hold_min" type="number" step="5" /></label>
+          <label>Risk % <input name="ea_risk_percent" type="number" step="0.05" /></label>
+          <label>Max daily loss % <input name="ea_max_daily_loss_pct" type="number" step="0.1" /></label>
+          <label class="check"><input name="smile_mlp_enabled" type="checkbox" /> Deep MLP enabled</label>
+          <label class="check"><input name="smile_mlp_gate_live" type="checkbox" /> MLP gate live</label>
+          <label class="check"><input name="smile_mlp_adapt_params" type="checkbox" /> MLP adapt all params</label>
+          <label class="check"><input name="smile_manage_enabled" type="checkbox" /> Manage BE/trail/partial</label>
+          <label class="check"><input name="smile_trail_enabled" type="checkbox" /> Trailing / BE</label>
+          <label class="check"><input name="smile_partial_enabled" type="checkbox" /> Partial close</label>
+          <label class="check"><input name="smile_hard_veto" type="checkbox" /> Hard news/spread veto</label>
+          <label class="check"><input name="smile_news_auto_fetch" type="checkbox" /> Auto-fetch news calendar</label>
+          <label class="check"><input name="smile_use_pair_base" type="checkbox" /> Per-pair baselines</label>
+          <label>News fetch hours <input name="smile_news_fetch_hours" type="number" step="1" min="1" max="48" /></label>
+          <label>News veto <input name="smile_news_veto" type="number" step="0.01" min="0" max="1" /></label>
+          <label>Spread veto × <input name="smile_spread_veto_mul" type="number" step="0.05" min="0.3" max="2" /></label>
+          <label>Theme max <input name="smile_theme_max" type="number" step="1" min="1" max="6" /></label>
+          <label>MLP min conf <input name="smile_mlp_min_conf" type="number" step="0.01" min="0" max="1" /></label>
+          <label>MLP explore bias <input name="smile_mlp_explore_bias" type="number" step="0.05" min="0" max="1" /></label>
+          <label>MLP train every N <input name="smile_mlp_train_every_n" type="number" step="5" /></label>
+          <label>MLP epochs <input name="smile_mlp_epochs" type="number" step="1" /></label>
+          <button type="submit" class="btn">Save</button>
+          <button type="button" class="btn btn-warn" id="btn-mlp-train">Train MLP now</button>
+          <button type="button" class="btn btn-warn" id="btn-backtest-settings">Backtest + Train MLP</button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
